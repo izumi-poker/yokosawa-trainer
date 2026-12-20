@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>ヨコサワ レンジ暗記 (スマホ版)</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #222734;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #2e3545;
+    --accent: #4f8cff;
+    --ok: #22c55e;
+    --ng: #ef4444;
+
+    /* ヨコサワ表カラー */
+    --c-navy: #0e2449;
+    --c-red: #8f1d2c;
+    --c-gold: #b8841b;
+    --c-green: #2d6a3e;
+    --c-blue: #256396;
+    --c-white: #d9dde5;
+    --c-pink: #e598b9;
+    --c-gray: #5b6069;
+    --c-purple: #b84ad6;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    line-height: 1.45;
+    overscroll-behavior-y: none;
+  }
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+
+  /* Top minimal bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 17, 21, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+  .stats-top { font-size: 13px; color: var(--muted); display: flex; gap: 10px; }
+  .stats-top strong { color: var(--text); }
+
+  main { padding: 12px; max-width: 560px; margin: 0 auto; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  /* Segmented mode control */
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 9px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Quiz area */
+  .quiz-box { text-align: center; padding: 6px 0 4px; }
+  .sub-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .hand-big {
+    font-size: 62px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin: 10px 0 4px;
+    line-height: 1.05;
+  }
+  .quiz-hint { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+  /* Choice buttons - thumb friendly */
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .choices.speed {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .choice-btn {
+    min-height: 56px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .choices.speed .choice-btn {
+    min-height: 68px;
+    font-size: 18px;
+  }
+  .choice-btn:active { transform: scale(0.97); }
+  .choice-btn.ok { background: var(--ok); border-color: var(--ok); color: #052e16; }
+  .choice-btn.ng { background: var(--ng); border-color: var(--ng); color: #fff; }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+
+  .feedback {
+    display: none;
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .feedback.show { display: block; }
+  .fb-title { font-size: 15px; font-weight: 800; }
+  .fb-detail { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .next-btn {
+    width: 100%;
+    margin-top: 12px;
+    min-height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ok);
+    color: #052e16;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .next-btn:active { transform: scale(0.98); }
+
+  /* Review list */
+  .review-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .review-item:last-child { border-bottom: none; }
+  .btn-sm {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* 13x13 Matrix */
+  .matrix-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table.matrix {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 520px;
+  }
+  table.matrix th, table.matrix td {
+    border: 1px solid rgba(255,255,255,0.12);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    height: 36px;
+    width: 7.1%;
+    position: relative;
+    padding: 0;
+  }
+  table.matrix th { background: var(--panel-2); color: var(--muted); }
+  .cat-navy { background: var(--c-navy); color: #fff; }
+  .cat-red { background: var(--c-red); color: #fff; }
+  .cat-gold { background: var(--c-gold); color: #111; }
+  .cat-green { background: var(--c-green); color: #fff; }
+  .cat-blue { background: var(--c-blue); color: #fff; }
+  .cat-white { background: var(--c-white); color: #111; }
+  .cat-pink { background: var(--c-pink); color: #111; }
+  .cat-gray { background: var(--c-gray); color: #f3f4f6; }
+  .purple-ring { box-shadow: inset 0 0 0 2.5px var(--c-purple); }
+  .wrong-mark::after {
+    content: "!";
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    font-size: 8px;
+    color: #fff;
+    background: var(--ng);
+    border-radius: 50%;
+    width: 11px;
+    height: 11px;
+    line-height: 11px;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 11px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--panel-2);
+    padding: 5px 6px;
+    border-radius: 6px;
+  }
+
+  /* Rules */
+  .rule-list { margin: 0; padding-left: 18px; font-size: 14px; }
+  .rule-list li { margin-bottom: 10px; }
+
+  /* Bottom navigation bar */
+  nav.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    background: rgba(23, 26, 33, 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.bottom-nav button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 10px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  nav.bottom-nav button .ico { font-size: 18px; line-height: 1; }
+  nav.bottom-nav button.active { color: var(--accent); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hidden { display: none; }
+  .muted { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">ヨコサワ レンジ暗記</div>
+  <div class="stats-top">
+    <span>正答率 <strong id="accText">0%</strong></span>
+    <span>連続 <strong id="streakText">0</strong></span>
+  </div>
+</header>
+
+<main>
+  <!-- QUIZ TAB -->
+  <section id="tab-quiz" class="card">
+    <div class="seg">
+      <button class="active" data-mode="border">ボーダー集中</button>
+      <button data-mode="all">全169</button>
+      <button data-mode="speed">2択スピード</button>
+    </div>
+
+    <div class="quiz-box">
+      <div class="sub-badge" id="modeBadge">ボーダー集中モード</div>
+      <div class="hand-big" id="quizHand">K8s</div>
+      <div class="quiz-hint" id="quizHint">区分（色）をタップ</div>
+
+      <div class="choices" id="choicesArea"></div>
+
+      <div class="feedback" id="feedbackBox">
+        <div class="fb-title" id="feedbackTitle"></div>
+        <div class="fb-detail" id="feedbackDetail"></div>
+        <button class="next-btn" id="nextBtn">次の問題 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEW TAB -->
+  <section id="tab-review" class="card hidden">
+    <div class="row" style="margin-bottom:10px;">
+      <div>
+        <strong>間違えたハンド</strong>
+        <div class="muted">クイズで正解すると減ります</div>
+      </div>
+      <button class="btn-sm" id="clearReviewBtn">全クリア</button>
+    </div>
+    <div id="reviewList" class="muted">まだありません。</div>
+
+    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-sm" id="resetStatsBtn">成績リセット</button>
+    </div>
+  </section>
+
+  <!-- MATRIX TAB -->
+  <section id="tab-matrix" class="card hidden">
+    <div class="row" style="margin-bottom:10px;">
+      <div>
+        <strong>13×13 レンジ表</strong>
+        <div class="muted">横スクロール可・タップで詳細</div>
+      </div>
+      <button class="btn-sm" id="toggleBlindBtn">目隠し: OFF</button>
+    </div>
+    <div class="matrix-wrap">
+      <table class="matrix" id="matrixTable"></table>
+    </div>
+    <div class="legend" id="legendBox"></div>
+  </section>
+
+  <!-- RULES TAB -->
+  <section id="tab-rules" class="card hidden">
+    <h3 style="margin:0 0 12px; font-size:16px;">境界ルール（暗記の軸）</h3>
+    <ul class="rule-list">
+      <li><strong>紺（8人・強）</strong>: AA〜QQ, AKs, AKo</li>
+      <li><strong>赤（8人・中）</strong>: JJ〜99, ATs+, KQs, AQo</li>
+      <li><strong>黄（8人・弱）</strong>: 88, 77, KJs, QJs, JTs, AJo, KQo</li>
+      <li><strong>緑（6〜7人）</strong>: A9s〜A2s全開放、KTs/K9s/QTs/T9s、66/55、ATo/KJo</li>
+      <li><strong>水色（4〜5人）</strong>: 44/33/22全開放、Q9s/J9s/T8s/98s、KTo/QJo/JTo</li>
+      <li><strong>白（3人）</strong>: K8s〜K2s全開放、Q8s〜Q6s、87s/76s/65s、A9o〜A7o、K9o、QTo/Q9o/J9o/T9o</li>
+      <li><strong>紫枠（2人/BTN）</strong>: Q5s〜Q2s、J6s、T7s、96s、86s、75s、64s、54s、A6o、98o</li>
+      <li><strong>ピンク（BBコール）</strong>: A5o〜A2o、K8o〜K6o、ロー〜ミドル系の一部</li>
+    </ul>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="active" data-tab="quiz"><span class="ico">🎯</span><span>クイズ</span></button>
+  <button data-tab="review"><span class="ico">🔁</span><span>復習(<span id="reviewCount">0</span>)</span></button>
+  <button data-tab="matrix"><span class="ico">📊</span><span>レンジ表</span></button>
+  <button data-tab="rules"><span class="ico">📌</span><span>ルール</span></button>
+</nav>
+
+<script>
+const RANKS = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
+const CATS = {
+  navy:   { label: "8人(強)", css: "cat-navy",  play: true,  desc: "プレミアム帯（AA-QQ, AK）" },
+  red:    { label: "8人(中)", css: "cat-red",   play: true,  desc: "UTG〜MP主力帯" },
+  gold:   { label: "8人(弱)", css: "cat-gold",  play: true,  desc: "UTG〜MP下限帯" },
+  green:  { label: "6-7人",   css: "cat-green", play: true,  desc: "Axs全開放・ミドル追加" },
+  blue:   { label: "4-5人",   css: "cat-blue",  play: true,  desc: "スモールペア・コネクター追加" },
+  white:  { label: "3人",     css: "cat-white", play: true,  desc: "CO付近の広いオープン" },
+  pink:   { label: "BBコール",css: "cat-pink",  play: true,  desc: "BBディフェンス下限" },
+  gray:   { label: "フォールド",css: "cat-gray",play: false, desc: "基本フォールド" }
+};
+const PURPLE_SET = new Set([
+  "Q5s","Q4s","Q3s","Q2s","J6s","T7s","96s","86s","75s","64s","54s","A6o","98o"
+]);
+
+function toHand(r, c) {
+  if (r === c) return RANKS[r] + RANKS[c];
+  return r < c ? RANKS[r] + RANKS[c] + "s" : RANKS[c] + RANKS[r] + "o";
+}
+function baseCategory(r, c) {
+  const hand = toHand(r, c);
+  if (["AA","KK","QQ","AKs","AKo"].includes(hand)) return "navy";
+  if (["JJ","TT","99","AQs","AJs","ATs","KQs","AQo"].includes(hand)) return "red";
+  if (["88","77","KJs","QJs","JTs","AJo","KQo"].includes(hand)) return "gold";
+  if (r === 0 && c >= 9) return "green";
+  if (["KTs","K9s","QTs","T9s","66","55","ATo","KJo"].includes(hand)) return "green";
+  if (["44","33","22","Q9s","J9s","T8s","98s","KTo","QJo","JTo"].includes(hand)) return "blue";
+  if (r === 1 && c >= 7) return "white";
+  if (["Q8s","Q7s","Q6s","87s","76s","65s","J8s","J7s","T7s","97s","A9o","A8o","A7o","K9o","QTo","Q9o","J9o","T9o"].includes(hand)) return "white";
+  if (PURPLE_SET.has(hand)) return "white";
+  if (c === 0 && r >= 10) return "pink";
+  if (["K8o","K7o","K6o","98o","87o","97o","J6s","T6s","T5s","T4s","T3s","96s","95s","86s","85s","75s","74s","64s","63s","54s","53s","43s"].includes(hand)) return "pink";
+  return "gray";
+}
+
+const ALL_HANDS = [];
+for (let r = 0; r < 13; r++) {
+  for (let c = 0; c < 13; c++) {
+    const hand = toHand(r, c);
+    const cat = baseCategory(r, c);
+    const purple = PURPLE_SET.has(hand);
+    const isBorder = purple || ["gold","green","blue","white","pink"].includes(cat) || hand === "72o" || hand === "32o";
+    ALL_HANDS.push({ r, c, hand, cat, purple, isBorder });
+  }
+}
+
+const STORAGE_KEY = "yokosawa_trainer_mobile_v1";
+let state = { total: 0, correct: 0, streak: 0, wrong: {}, mode: "border", blind: false };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved) state = Object.assign(state, saved);
+} catch (_) {}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+let currentItem = null;
+let answered = false;
+
+function pickQuestion() {
+  let pool = ALL_HANDS;
+  if (state.mode === "border") {
+    const bp = ALL_HANDS.filter(x => x.isBorder || state.wrong[x.hand]);
+    pool = bp.length ? bp : ALL_HANDS;
+  }
+  const wrongKeys = Object.keys(state.wrong);
+  if (wrongKeys.length && Math.random() < 0.35) {
+    const pick = wrongKeys[Math.floor(Math.random() * wrongKeys.length)];
+    currentItem = ALL_HANDS.find(x => x.hand === pick) || pool[0];
+  } else {
+    currentItem = pool[Math.floor(Math.random() * pool.length)];
+  }
+  answered = false;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const badgeMap = { border: "ボーダー集中モード", all: "全169ハンドモード", speed: "2択スピードモード" };
+  document.getElementById("modeBadge").textContent = badgeMap[state.mode];
+  document.getElementById("quizHand").textContent = currentItem.hand;
+  document.getElementById("feedbackBox").classList.remove("show");
+
+  const area = document.getElementById("choicesArea");
+  area.innerHTML = "";
+  area.className = state.mode === "speed" ? "choices speed" : "choices";
+
+  if (state.mode === "speed") {
+    document.getElementById("quizHint").textContent = "参加する？フォールド？";
+    [
+      { label: "参加する (Play)", val: "PLAY" },
+      { label: "フォールド (Fold)", val: "FOLD" }
+    ].forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = opt.label;
+      btn.onclick = () => submitAnswer(opt.val === (CATS[currentItem.cat].play ? "PLAY" : "FOLD"), btn);
+      area.appendChild(btn);
+    });
+  } else {
+    document.getElementById("quizHint").textContent = "区分（色）をタップ";
+    Object.entries(CATS).forEach(([key, meta]) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerHTML = `<span class="dot" style="background:var(--c-${key})"></span>${meta.label}`;
+      btn.onclick = () => submitAnswer(key === currentItem.cat, btn);
+      area.appendChild(btn);
+    });
+  }
+  updateStatsUI();
+}
+
+function submitAnswer(isOk, btn) {
+  if (answered) return;
+  answered = true;
+  state.total += 1;
+  if (isOk) {
+    state.correct += 1;
+    state.streak += 1;
+    btn.classList.add("ok");
+    if (state.wrong[currentItem.hand]) {
+      state.wrong[currentItem.hand] -= 1;
+      if (state.wrong[currentItem.hand] <= 0) delete state.wrong[currentItem.hand];
+    }
+  } else {
+    state.streak = 0;
+    btn.classList.add("ng");
+    state.wrong[currentItem.hand] = (state.wrong[currentItem.hand] || 0) + 1;
+  }
+  saveState();
+
+  const meta = CATS[currentItem.cat];
+  document.getElementById("feedbackTitle").textContent = isOk
+    ? `正解！ ${currentItem.hand} → ${meta.label}${currentItem.purple ? " (紫枠)" : ""}`
+    : `不正解… 正解: ${meta.label}${currentItem.purple ? " (紫枠)" : ""}`;
+  document.getElementById("feedbackDetail").textContent = meta.desc;
+  document.getElementById("feedbackBox").classList.add("show");
+  updateStatsUI();
+  renderMatrix();
+  renderReview();
+}
+
+function updateStatsUI() {
+  const acc = state.total ? Math.round((state.correct / state.total) * 100) : 0;
+  document.getElementById("accText").textContent = `${acc}%`;
+  document.getElementById("streakText").textContent = state.streak;
+  document.getElementById("reviewCount").textContent = Object.keys(state.wrong).length;
+}
+
+function renderMatrix() {
+  const tbl = document.getElementById("matrixTable");
+  tbl.innerHTML = "";
+  const hr = document.createElement("tr");
+  hr.appendChild(document.createElement("th"));
+  RANKS.forEach(r => {
+    const th = document.createElement("th");
+    th.textContent = r;
+    hr.appendChild(th);
+  });
+  tbl.appendChild(hr);
+
+  for (let r = 0; r < 13; r++) {
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.textContent = RANKS[r];
+    tr.appendChild(th);
+    for (let c = 0; c < 13; c++) {
+      const item = ALL_HANDS[r * 13 + c];
+      const td = document.createElement("td");
+      td.textContent = item.hand;
+      if (!state.blind) {
+        td.classList.add(CATS[item.cat].css);
+        if (item.purple) td.classList.add("purple-ring");
+      } else {
+        td.style.background = "#232834";
+        td.style.color = "#9aa3b2";
+      }
+      if (state.wrong[item.hand]) td.classList.add("wrong-mark");
+      td.onclick = () => {
+        if (state.blind) {
+          td.classList.add(CATS[item.cat].css);
+          if (item.purple) td.classList.add("purple-ring");
+          td.style.color = "";
+        } else {
+          alert(`${item.hand}
+区分: ${CATS[item.cat].label}${item.purple ? "（紫枠：2人/BTN）" : ""}
+${CATS[item.cat].desc}`);
+        }
+      };
+      tr.appendChild(td);
+    }
+    tbl.appendChild(tr);
+  }
+
+  const legend = document.getElementById("legendBox");
+  legend.innerHTML = "";
+  Object.entries(CATS).forEach(([k, v]) => {
+    const el = document.createElement("div");
+    el.className = "legend-item";
+    el.innerHTML = `<span class="dot" style="background:var(--c-${k});width:10px;height:10px;"></span>${v.label}`;
+    legend.appendChild(el);
+  });
+  const pEl = document.createElement("div");
+  pEl.className = "legend-item";
+  pEl.innerHTML = `<span class="dot" style="background:transparent;border:2px solid var(--c-purple);width:10px;height:10px;"></span>紫枠`;
+  legend.appendChild(pEl);
+}
+
+function renderReview() {
+  const box = document.getElementById("reviewList");
+  const entries = Object.entries(state.wrong).sort((a,b) => b[1] - a[1]);
+  if (!entries.length) { box.textContent = "まだありません。"; return; }
+  box.innerHTML = entries.map(([hand, cnt]) => {
+    const item = ALL_HANDS.find(x => x.hand === hand);
+    const meta = item ? CATS[item.cat] : { label: "-" };
+    return `<div class="review-item">
+      <div><strong>${hand}</strong> <span class="muted">(${meta.label} / ミス${cnt})</span></div>
+      <button class="btn-sm" onclick="removeWrong('${hand}')">除外</button>
+    </div>`;
+  }).join("");
+}
+
+window.removeWrong = function(hand) {
+  delete state.wrong[hand];
+  saveState();
+  renderReview();
+  renderMatrix();
+  updateStatsUI();
+};
+
+document.querySelectorAll("nav.bottom-nav button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    ["quiz","review","matrix","rules"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+});
+
+document.querySelectorAll("[data-mode]").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.mode = btn.dataset.mode;
+    saveState();
+    pickQuestion();
+  };
+});
+
+document.getElementById("nextBtn").onclick = pickQuestion;
+document.getElementById("resetStatsBtn").onclick = () => {
+  state.total = 0; state.correct = 0; state.streak = 0; state.wrong = {};
+  saveState(); pickQuestion(); renderMatrix(); renderReview();
+};
+document.getElementById("clearReviewBtn").onclick = () => {
+  state.wrong = {};
+  saveState(); renderReview(); renderMatrix(); updateStatsUI();
+};
+document.getElementById("toggleBlindBtn").onclick = (e) => {
+  state.blind = !state.blind;
+  e.target.textContent = `目隠し: ${state.blind ? "ON" : "OFF"}`;
+  renderMatrix();
+};
+
+renderMatrix();
+renderReview();
+pickQuestion();
+</script>
+</body>
+</html>
