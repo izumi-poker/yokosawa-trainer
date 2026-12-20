@@ -233,7 +233,7 @@
       <li><strong>緑（6〜7人）</strong>: 66, 55, A9s〜A2s, KTs, K9s, QTs, T9s, ATo, KJo</li>
       <li><strong>水色（4〜5人）</strong>: 44, 33, 22, Q9s, J9s, T8s, 98s, KTo, QJo, JTo</li>
       <li><strong>白（3人）</strong>: K8s〜K2s, Q8s〜Q6s, J8s, J7s, 97s, 87s, 76s, 65s, A9o〜A6o, K9o, QTo, Q9o, J9o, T9o</li>
-      <li><strong>紫枠（2人/BTN）</strong>: Q5s〜Q2s, J6s, T7s, 96s, 86s, 75s, 64s, 54s, A6o, 98o</li>
+      <li><strong>紫枠（BTNレイズ）</strong>: ボタンのレイズレンジ（Q5s〜Q2s, J6s, T7s, 96s, 86s, 75s, 64s, 54s, A6o, 98o）</li>
       <li><strong>ピンク（BBコール）</strong>: A5o〜A2o, K8o〜K6o, J5s〜J2s, T6s〜T3s, 95s, 85s, 74s, 63s, 53s, 43s</li>
     </ul>
   </section>
@@ -363,8 +363,8 @@ function submitAnswer(isOk, btn) {
 
   const meta = CATS[currentItem.cat];
   document.getElementById("feedbackTitle").textContent = isOk
-    ? `正解！ ${currentItem.hand} → ${meta.label}${currentItem.purple ? " (紫枠)" : ""}`
-    : `不正解… 正解: ${meta.label}${currentItem.purple ? " (紫枠)" : ""}`;
+    ? `正解！ ${currentItem.hand} → ${meta.label}${currentItem.purple ? " (紫枠: BTNレイズ)" : ""}`
+    : `不正解… 正解: ${meta.label}${currentItem.purple ? " (紫枠: BTNレイズ)" : ""}`;
   document.getElementById("feedbackDetail").textContent = meta.desc;
   document.getElementById("feedbackBox").classList.add("show");
   updateStatsUI();
@@ -414,9 +414,7 @@ function renderMatrix() {
           if (item.purple) td.classList.add("purple-ring");
           td.style.color = "";
         } else {
-          alert(`${item.hand}
-区分: ${CATS[item.cat].label}${item.purple ? "（紫枠：2人/BTN）" : ""}
-${CATS[item.cat].desc}`);
+          alert(`${item.hand}\n区分: ${CATS[item.cat].label}${item.purple ? "（紫枠：BTNレイズ）" : ""}\n${CATS[item.cat].desc}`);
         }
       };
       tr.appendChild(td);
@@ -434,7 +432,7 @@ ${CATS[item.cat].desc}`);
   });
   const pEl = document.createElement("div");
   pEl.className = "legend-item";
-  pEl.innerHTML = `<span class="dot" style="background:transparent;border:2px solid var(--c-purple);width:10px;height:10px;"></span>紫枠`;
+  pEl.innerHTML = `<span class="dot" style="background:transparent;border:2px solid var(--c-purple);width:10px;height:10px;"></span>BTNレイズ`;
   legend.appendChild(pEl);
 }
 
