@@ -214,7 +214,7 @@
     <div class="row" style="margin-bottom:10px;">
       <div>
         <strong>13×13 レンジ表（トーナメント用・修正版）</strong>
-        <div class="muted">横スクロール可・タップで詳細</div>
+        <div class="muted">横スクロール可・タップで詳細（紫枠は元レンジの上乗せ枠）</div>
       </div>
       <button class="btn-sm" id="toggleBlindBtn">目隠し: OFF</button>
     </div>
@@ -227,14 +227,14 @@
   <section id="tab-rules" class="card hidden">
     <h3 style="margin:0 0 12px; font-size:16px;">トーナメント用 境界ルール</h3>
     <ul class="rule-list">
-      <li><strong>紺（8人・強）</strong>: AA, KK, QQ, AKs, AKo</li>
-      <li><strong>赤（8人・中）</strong>: JJ, TT, 99, AQs, AJs, ATs, KQs, AQo</li>
-      <li><strong>黄（8人・弱）</strong>: 88, 77, KJs, QJs, JTs, AJo, KQo</li>
-      <li><strong>緑（6〜7人）</strong>: 66, 55, A9s〜A2s, KTs, K9s, QTs, T9s, ATo, KJo</li>
-      <li><strong>水色（4〜5人）</strong>: 44, 33, 22, Q9s, J9s, T8s, 98s, KTo, QJo, JTo</li>
-      <li><strong>白（3人）</strong>: K8s〜K2s, Q8s〜Q6s, J8s, J7s, 97s, 87s, 76s, 65s, A9o〜A6o, K9o, QTo, Q9o, J9o, T9o</li>
-      <li><strong>紫枠（BTNレイズ）</strong>: ボタンのレイズレンジ（Q5s〜Q2s, J6s, T7s, 96s, 86s, 75s, 64s, 54s, A6o, 98o）</li>
-      <li><strong>ピンク（BBコール）</strong>: A5o〜A2o, K8o〜K6o, J5s〜J2s, T6s〜T3s, 95s, 85s, 74s, 63s, 53s, 43s</li>
+      <li><strong>UTG強（８人）</strong>: AA, KK, QQ, AKs, AKo</li>
+      <li><strong>UTG中（８人）</strong>: JJ, TT, 99, AQs, AJs, ATs, KQs, AQo</li>
+      <li><strong>UTG弱（８人）</strong>: 88, 77, KJs, QJs, JTs, AJo, KQo</li>
+      <li><strong>EP（6,7人）</strong>: 66, 55, A9s〜A2s, KTs, K9s, QTs, T9s, ATo, KJo</li>
+      <li><strong>LJ,HJ（4,5人）</strong>: 44, 33, 22, Q9s, J9s, T8s, 98s, KTo, QJo, JTo</li>
+      <li><strong>CO（3人）</strong>: K8s〜K2s, Q8s〜Q6s, J8s, J7s, 97s, 87s, 76s, 65s, A9o〜A6o, K9o, QTo, Q9o, J9o, T9o</li>
+      <li><strong>BTN（2人）</strong>: 元の色区分に重ねて表示される追加枠（Q5s〜Q2s, J6s, T7s, 96s, 86s, 75s, 64s, 54s, A6o, 98o）</li>
+      <li><strong>BBのみBTNにコール</strong>: A5o〜A2o, K8o〜K6o, J5s〜J2s, T6s〜T3s, 95s, 85s, 74s, 63s, 53s, 43s</li>
     </ul>
   </section>
 </main>
@@ -249,17 +249,18 @@
 <script>
 const RANKS = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
 const CATS = {
-  navy:   { label: "8人(強)", css: "cat-navy",  play: true,  desc: "8人テーブル・強（AA, KK, QQ, AK）" },
-  red:    { label: "8人(中)", css: "cat-red",   play: true,  desc: "8人テーブル・中（JJ-99, AQs-ATs, KQs, AQo）" },
-  gold:   { label: "8人(弱)", css: "cat-gold",  play: true,  desc: "8人テーブル・弱（88-77, KJs, QJs, JTs, AJo, KQo）" },
-  green:  { label: "6-7人",   css: "cat-green", play: true,  desc: "6〜7人テーブル（A9s-A2s, 66-55, KTs-K9s等）" },
-  blue:   { label: "4-5人",   css: "cat-blue",  play: true,  desc: "4〜5人テーブル（44-22, Q9s, J9s, T8s, 98s等）" },
-  white:  { label: "3人",     css: "cat-white", play: true,  desc: "3人テーブル（K8s-K2s, A9o-A6o等）" },
-  pink:   { label: "BBコール",css: "cat-pink",  play: true,  desc: "BBのみBTNのレイズにコール" },
-  gray:   { label: "フォールド",css: "cat-gray",play: false, desc: "基本フォールド" }
+  navy:   { label: "UTG強（８人）", css: "cat-navy",  play: true,  desc: "UTG強（８人テーブル・AA, KK, QQ, AK）" },
+  red:    { label: "UTG中（８人）", css: "cat-red",   play: true,  desc: "UTG中（８人テーブル・JJ-99, AQs-ATs, KQs, AQo）" },
+  gold:   { label: "UTG弱（８人）", css: "cat-gold",  play: true,  desc: "UTG弱（８人テーブル・88-77, KJs, QJs, JTs, AJo, KQo）" },
+  green:  { label: "EP（6,7人）",    css: "cat-green", play: true,  desc: "EP（6,7人テーブル・A9s-A2s, 66-55, KTs-K9s等）" },
+  blue:   { label: "LJ,HJ（4,5人）", css: "cat-blue",  play: true,  desc: "LJ,HJ（4,5人テーブル・44-22, Q9s, J9s, T8s, 98s等）" },
+  white:  { label: "CO（3人）",      css: "cat-white", play: true,  desc: "CO（3人テーブル・K8s-K2s, A9o-A6o等）" },
+  purple: { label: "BTN（2人）",     css: "cat-gray",  play: true,  desc: "BTN（2人・ボタンのレイズレンジ上乗せ枠）" },
+  pink:   { label: "BBのみBTNにコール", css: "cat-pink", play: true, desc: "BBのみBTNのレイズにコール" },
+  gray:   { label: "フォールド",   css: "cat-gray",  play: false, desc: "基本フォールド" }
 };
 const PURPLE_SET = new Set(["54s", "64s", "75s", "86s", "96s", "98o", "A6o", "J6s", "Q2s", "Q3s", "Q4s", "Q5s", "T7s"]);
-const MATRIX_CATS = [["navy", "navy", "red", "red", "red", "green", "green", "green", "green", "green", "green", "green", "green"], ["navy", "navy", "red", "gold", "green", "green", "white", "white", "white", "white", "white", "white", "white"], ["red", "gold", "navy", "gold", "green", "blue", "white", "white", "white", "pink", "pink", "pink", "pink"], ["gold", "green", "blue", "red", "gold", "blue", "white", "white", "pink", "pink", "pink", "pink", "pink"], ["green", "blue", "white", "blue", "red", "green", "blue", "white", "pink", "pink", "pink", "pink", "gray"], ["white", "white", "white", "white", "white", "red", "blue", "white", "pink", "pink", "gray", "gray", "gray"], ["white", "pink", "pink", "gray", "pink", "pink", "gold", "white", "pink", "pink", "gray", "gray", "gray"], ["white", "pink", "pink", "gray", "gray", "pink", "pink", "gold", "white", "pink", "pink", "gray", "gray"], ["white", "pink", "gray", "gray", "gray", "gray", "gray", "gray", "green", "white", "pink", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "green", "pink", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue"]];
+const MATRIX_CATS = [["navy", "navy", "red", "red", "red", "green", "green", "green", "green", "green", "green", "green", "green"], ["navy", "navy", "red", "gold", "green", "green", "white", "white", "white", "white", "white", "white", "white"], ["red", "gold", "navy", "gold", "green", "blue", "white", "white", "white", "pink", "pink", "pink", "pink"], ["gold", "green", "blue", "red", "gold", "blue", "white", "white", "pink", "pink", "pink", "pink", "pink"], ["green", "blue", "white", "blue", "red", "green", "blue", "pink", "pink", "pink", "pink", "pink", "gray"], ["white", "white", "white", "white", "white", "red", "blue", "white", "pink", "pink", "gray", "gray", "gray"], ["white", "pink", "pink", "pink", "pink", "gray", "gold", "white", "pink", "pink", "gray", "gray", "gray"], ["white", "pink", "pink", "gray", "gray", "pink", "pink", "gold", "white", "pink", "pink", "gray", "gray"], ["white", "pink", "gray", "gray", "gray", "gray", "gray", "gray", "green", "white", "pink", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "green", "pink", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue"]];
 
 function toHand(r, c) {
   if (r === c) return RANKS[r] + RANKS[c];
@@ -277,7 +278,7 @@ for (let r = 0; r < 13; r++) {
   }
 }
 
-const STORAGE_KEY = "yokosawa_trainer_mtt_v2";
+const STORAGE_KEY = "yokosawa_trainer_mtt_v6";
 let state = { total: 0, correct: 0, streak: 0, wrong: {}, mode: "border", blind: false };
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -289,6 +290,13 @@ function saveState() {
 
 let currentItem = null;
 let answered = false;
+let recentHistory = []; // 直近に出題したハンドの履歴（クールダウン用）
+
+function getCooldownSize(poolLen) {
+  if (poolLen <= 1) return 0;
+  // プールサイズの約60%（最大40問、最小1問）をクールダウン対象にする
+  return Math.min(40, Math.max(1, Math.floor(poolLen * 0.6)));
+}
 
 function pickQuestion() {
   let pool = ALL_HANDS;
@@ -296,13 +304,30 @@ function pickQuestion() {
     const bp = ALL_HANDS.filter(x => x.isBorder || state.wrong[x.hand]);
     pool = bp.length ? bp : ALL_HANDS;
   }
-  const wrongKeys = Object.keys(state.wrong);
+
+  const cooldown = getCooldownSize(pool.length);
+  const blocked = new Set(recentHistory.slice(-cooldown));
+  if (currentItem) blocked.add(currentItem.hand);
+
+  let candidates = pool.filter(x => !blocked.has(x.hand));
+  if (!candidates.length) {
+    // 全候補がクールダウンに入った場合は直前1問だけ除外してリセット
+    recentHistory = currentItem ? [currentItem.hand] : [];
+    candidates = pool.filter(x => !currentItem || x.hand !== currentItem.hand);
+    if (!candidates.length) candidates = pool;
+  }
+
+  const wrongKeys = Object.keys(state.wrong).filter(h => candidates.some(x => x.hand === h));
   if (wrongKeys.length && Math.random() < 0.35) {
     const pick = wrongKeys[Math.floor(Math.random() * wrongKeys.length)];
-    currentItem = ALL_HANDS.find(x => x.hand === pick) || pool[0];
+    currentItem = candidates.find(x => x.hand === pick) || candidates[0];
   } else {
-    currentItem = pool[Math.floor(Math.random() * pool.length)];
+    currentItem = candidates[Math.floor(Math.random() * candidates.length)];
   }
+
+  recentHistory.push(currentItem.hand);
+  if (recentHistory.length > 80) recentHistory.shift();
+
   answered = false;
   renderQuiz();
 }
@@ -334,8 +359,14 @@ function renderQuiz() {
     Object.entries(CATS).forEach(([key, meta]) => {
       const btn = document.createElement("button");
       btn.className = "choice-btn";
-      btn.innerHTML = `<span class="dot" style="background:var(--c-${key})"></span>${meta.label}`;
-      btn.onclick = () => submitAnswer(key === currentItem.cat, btn);
+      const dotStyle = key === "purple"
+        ? "background:transparent;border:2.5px solid var(--c-purple);"
+        : `background:var(--c-${key});`;
+      btn.innerHTML = `<span class="dot" style="${dotStyle}"></span>${meta.label}`;
+      btn.onclick = () => {
+        const isCorrect = key === "purple" ? currentItem.purple : (key === currentItem.cat && !currentItem.purple);
+        submitAnswer(isCorrect, btn);
+      };
       area.appendChild(btn);
     });
   }
@@ -345,6 +376,7 @@ function renderQuiz() {
 function submitAnswer(isOk, btn) {
   if (answered) return;
   answered = true;
+  document.querySelectorAll("#choicesArea .choice-btn").forEach(b => { b.disabled = true; });
   state.total += 1;
   if (isOk) {
     state.correct += 1;
@@ -362,10 +394,14 @@ function submitAnswer(isOk, btn) {
   saveState();
 
   const meta = CATS[currentItem.cat];
+  const answerLabel = currentItem.purple ? "BTN（2人）" : meta.label;
+  const answerDesc = currentItem.purple
+    ? `${CATS.purple.desc}（元区分: ${meta.label}）`
+    : meta.desc;
   document.getElementById("feedbackTitle").textContent = isOk
-    ? `正解！ ${currentItem.hand} → ${meta.label}${currentItem.purple ? " (紫枠: BTNレイズ)" : ""}`
-    : `不正解… 正解: ${meta.label}${currentItem.purple ? " (紫枠: BTNレイズ)" : ""}`;
-  document.getElementById("feedbackDetail").textContent = meta.desc;
+    ? `正解！ ${currentItem.hand} → ${answerLabel}`
+    : `不正解… 正解: ${answerLabel}`;
+  document.getElementById("feedbackDetail").textContent = answerDesc;
   document.getElementById("feedbackBox").classList.add("show");
   updateStatsUI();
   renderMatrix();
@@ -408,8 +444,10 @@ function renderMatrix() {
         td.style.color = "#9aa3b2";
       }
       if (state.wrong[item.hand]) td.classList.add("wrong-mark");
+      td.dataset.revealed = "0";
       td.onclick = () => {
-        if (state.blind) {
+        if (state.blind && td.dataset.revealed === "0") {
+          td.dataset.revealed = "1";
           td.classList.add(CATS[item.cat].css);
           if (item.purple) td.classList.add("purple-ring");
           td.style.color = "";
@@ -427,13 +465,12 @@ function renderMatrix() {
   Object.entries(CATS).forEach(([k, v]) => {
     const el = document.createElement("div");
     el.className = "legend-item";
-    el.innerHTML = `<span class="dot" style="background:var(--c-${k});width:10px;height:10px;"></span>${v.label}`;
+    const dotStyle = k === "purple"
+      ? "background:transparent;border:2px solid var(--c-purple);width:10px;height:10px;"
+      : `background:var(--c-${k});width:10px;height:10px;`;
+    el.innerHTML = `<span class="dot" style="${dotStyle}"></span>${v.label}`;
     legend.appendChild(el);
   });
-  const pEl = document.createElement("div");
-  pEl.className = "legend-item";
-  pEl.innerHTML = `<span class="dot" style="background:transparent;border:2px solid var(--c-purple);width:10px;height:10px;"></span>BTNレイズ`;
-  legend.appendChild(pEl);
 }
 
 function renderReview() {
@@ -472,6 +509,7 @@ document.querySelectorAll("[data-mode]").forEach(btn => {
     document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     state.mode = btn.dataset.mode;
+    recentHistory = [];
     saveState(); pickQuestion();
   };
 });
@@ -479,6 +517,7 @@ document.querySelectorAll("[data-mode]").forEach(btn => {
 document.getElementById("nextBtn").onclick = pickQuestion;
 document.getElementById("resetStatsBtn").onclick = () => {
   state.total = 0; state.correct = 0; state.streak = 0; state.wrong = {};
+  recentHistory = [];
   saveState(); pickQuestion(); renderMatrix(); renderReview();
 };
 document.getElementById("clearReviewBtn").onclick = () => {
