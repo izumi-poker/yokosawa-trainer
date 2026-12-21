@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>ヨコサワ レンジ暗記（トーナメント用・v8）</title>
+<title>ヨコサワ レンジ暗記（トーナメント用・v9）</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -27,7 +27,7 @@
     --c-pink: #e598b9;
     --c-gray: #6b7280;
     --c-btn-bg: #0b0d12;
-    --c-btn-border: #ef4444;
+    --c-btn-border: #b84ad6;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -173,7 +173,7 @@
 </head>
 <body>
 <header>
-  <div class="title">ヨコサワ レンジ暗記（v8）</div>
+  <div class="title">ヨコサワ レンジ暗記（v9）</div>
   <div class="stats-top">
     <span>正答率 <strong id="accText">0%</strong></span>
     <span>連続 <strong id="streakText">0</strong></span>
@@ -217,8 +217,8 @@
   <section id="tab-matrix" class="card hidden">
     <div class="row" style="margin-bottom:10px;">
       <div>
-        <strong>13×13 レンジ表（トーナメント用・v8）</strong>
-        <div class="muted">横スクロール可・タップで詳細（赤枠の黒色＝BTN）</div>
+        <strong>13×13 レンジ表（トーナメント用・v9）</strong>
+        <div class="muted">横スクロール可・タップで詳細（紫枠＋黒背景＝BTN）</div>
       </div>
       <button class="btn-sm" id="toggleBlindBtn">目隠し: OFF</button>
     </div>
@@ -237,7 +237,7 @@
       <li><strong>EP（6,7人）</strong>: 66, 55, A9s〜A2s, KTs, K9s, QTs, T9s, ATo, KJo</li>
       <li><strong>LJ,HJ（4,5人）</strong>: 44, 33, 22, Q9s, J9s, T8s, 98s, KTo, QJo, JTo</li>
       <li><strong>CO（3人）</strong>: K8s〜K2s, Q8s〜Q6s, J8s, J7s, 97s, 87s, 76s, 65s, A9o〜A6o, K9o, QTo, Q9o, J9o, T9o</li>
-      <li><strong>BTN（2人）</strong>: 赤枠の黒色（A6o, 98o, T7s, J6s, 96s, 86s, Q5s, 75s, Q4s, 64s, 54s, Q3s, Q2s）</li>
+      <li><strong>BTN（2人）</strong>: 紫枠＋黒背景（A6o, 98o, T7s, J6s, 96s, 86s, Q5s, 75s, Q4s, 64s, 54s, Q3s, Q2s）</li>
       <li><strong>BBのみBTNにコール</strong>: A5o〜A2o, K8o〜K6o, J5s〜J2s, T6s〜T3s, 95s, 85s, 74s, 63s, 53s, 43s</li>
     </ul>
   </section>
@@ -262,7 +262,7 @@ const CHOICES = [
   { key: "green",  label: "EP（6,7人）",         css: "cat-green",dot: "background:var(--c-green);",play: true,  desc: "EP（6,7人テーブル）" },
   { key: "blue",   label: "LJ,HJ（4,5人）",      css: "cat-blue", dot: "background:var(--c-blue);", play: true,  desc: "LJ,HJ（4,5人テーブル）" },
   { key: "white",  label: "CO（3人）",           css: "cat-white",dot: "background:var(--c-white);",play: true,  desc: "CO（3人テーブル）" },
-  { key: "btn",    label: "BTN（2人）",          css: "cat-btn",  dot: "background:#0b0d12;border:2.5px solid #ef4444;", play: true, desc: "BTN（2人・赤枠の黒色）" },
+  { key: "btn",    label: "BTN（2人）",          css: "cat-btn",  dot: "background:var(--c-btn-bg);border:2.5px solid var(--c-btn-border);", play: true, desc: "BTN（2人・紫枠＋黒背景）" },
   { key: "pink",   label: "BBのみBTNにコール",   css: "cat-pink", dot: "background:var(--c-pink);", play: true,  desc: "BBのみBTNのレイズにコール" },
   { key: "gray",   label: "フォールド",        css: "cat-gray", dot: "background:var(--c-gray);", play: false, desc: "基本フォールド" }
 ];
@@ -286,7 +286,7 @@ for (let r = 0; r < 13; r++) {
   }
 }
 
-const STORAGE_KEY = "yokosawa_trainer_mtt_v8";
+const STORAGE_KEY = "yokosawa_trainer_mtt_v9";
 let state = { total: 0, correct: 0, streak: 0, wrong: {}, mode: "border", blind: false };
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
