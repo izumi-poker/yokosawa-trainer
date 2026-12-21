@@ -134,6 +134,7 @@
   .cat-pink { background: var(--c-pink); color: #111; }
   .cat-gray { background: var(--c-gray); color: #f3f4f6; }
   .purple-ring { box-shadow: inset 0 0 0 2.5px var(--c-purple); }
+  .btn-red-black { background: #0b0d12 !important; color: #f8fafc !important; box-shadow: inset 0 0 0 2.5px #ef4444 !important; }
   .wrong-mark::after {
     content: "!"; position: absolute; top: 1px; right: 1px; font-size: 8px;
     color: #fff; background: var(--ng); border-radius: 50%; width: 11px; height: 11px; line-height: 11px;
@@ -214,7 +215,7 @@
     <div class="row" style="margin-bottom:10px;">
       <div>
         <strong>13×13 レンジ表（トーナメント用・修正版）</strong>
-        <div class="muted">横スクロール可・タップで詳細（紫枠は元レンジの上乗せ枠）</div>
+        <div class="muted">横スクロール可・タップで詳細（赤枠の黒色＝BTN）</div>
       </div>
       <button class="btn-sm" id="toggleBlindBtn">目隠し: OFF</button>
     </div>
@@ -233,7 +234,7 @@
       <li><strong>EP（6,7人）</strong>: 66, 55, A9s〜A2s, KTs, K9s, QTs, T9s, ATo, KJo</li>
       <li><strong>LJ,HJ（4,5人）</strong>: 44, 33, 22, Q9s, J9s, T8s, 98s, KTo, QJo, JTo</li>
       <li><strong>CO（3人）</strong>: K8s〜K2s, Q8s〜Q6s, J8s, J7s, 97s, 87s, 76s, 65s, A9o〜A6o, K9o, QTo, Q9o, J9o, T9o</li>
-      <li><strong>BTN（2人）</strong>: 元の色区分に重ねて表示される追加枠（Q5s〜Q2s, J6s, T7s, 96s, 86s, 75s, 64s, 54s, A6o, 98o）</li>
+      <li><strong>BTN（2人）</strong>: 赤枠の黒色（A6o, 98o, T7s, J6s, 96s, 86s, Q5s, 75s, Q4s, 64s, 54s, Q3s, Q2s）</li>
       <li><strong>BBのみBTNにコール</strong>: A5o〜A2o, K8o〜K6o, J5s〜J2s, T6s〜T3s, 95s, 85s, 74s, 63s, 53s, 43s</li>
     </ul>
   </section>
@@ -255,7 +256,7 @@ const CATS = {
   green:  { label: "EP（6,7人）",    css: "cat-green", play: true,  desc: "EP（6,7人テーブル・A9s-A2s, 66-55, KTs-K9s等）" },
   blue:   { label: "LJ,HJ（4,5人）", css: "cat-blue",  play: true,  desc: "LJ,HJ（4,5人テーブル・44-22, Q9s, J9s, T8s, 98s等）" },
   white:  { label: "CO（3人）",      css: "cat-white", play: true,  desc: "CO（3人テーブル・K8s-K2s, A9o-A6o等）" },
-  purple: { label: "BTN（2人）",     css: "cat-gray",  play: true,  desc: "BTN（2人・ボタンのレイズレンジ上乗せ枠）" },
+  purple: { label: "BTN（2人）",     css: "btn-red-black", play: true, desc: "BTN（2人・赤枠の黒色）" },
   pink:   { label: "BBのみBTNにコール", css: "cat-pink", play: true, desc: "BBのみBTNのレイズにコール" },
   gray:   { label: "フォールド",   css: "cat-gray",  play: false, desc: "基本フォールド" }
 };
@@ -278,7 +279,7 @@ for (let r = 0; r < 13; r++) {
   }
 }
 
-const STORAGE_KEY = "yokosawa_trainer_mtt_v6";
+const STORAGE_KEY = "yokosawa_trainer_mtt_v7";
 let state = { total: 0, correct: 0, streak: 0, wrong: {}, mode: "border", blind: false };
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -360,7 +361,7 @@ function renderQuiz() {
       const btn = document.createElement("button");
       btn.className = "choice-btn";
       const dotStyle = key === "purple"
-        ? "background:transparent;border:2.5px solid var(--c-purple);"
+        ? "background:#0b0d12;border:2.5px solid #ef4444;"
         : `background:var(--c-${key});`;
       btn.innerHTML = `<span class="dot" style="${dotStyle}"></span>${meta.label}`;
       btn.onclick = () => {
@@ -437,8 +438,11 @@ function renderMatrix() {
       const td = document.createElement("td");
       td.textContent = item.hand;
       if (!state.blind) {
-        td.classList.add(CATS[item.cat].css);
-        if (item.purple) td.classList.add("purple-ring");
+        if (item.purple) {
+          td.classList.add("btn-red-black");
+        } else {
+          td.classList.add(CATS[item.cat].css);
+        }
       } else {
         td.style.background = "#232834";
         td.style.color = "#9aa3b2";
@@ -448,8 +452,11 @@ function renderMatrix() {
       td.onclick = () => {
         if (state.blind && td.dataset.revealed === "0") {
           td.dataset.revealed = "1";
-          td.classList.add(CATS[item.cat].css);
-          if (item.purple) td.classList.add("purple-ring");
+          if (item.purple) {
+            td.classList.add("btn-red-black");
+          } else {
+            td.classList.add(CATS[item.cat].css);
+          }
           td.style.color = "";
         } else {
           alert(`${item.hand}\n区分: ${CATS[item.cat].label}${item.purple ? "（紫枠：BTNレイズ）" : ""}\n${CATS[item.cat].desc}`);
@@ -466,7 +473,7 @@ function renderMatrix() {
     const el = document.createElement("div");
     el.className = "legend-item";
     const dotStyle = k === "purple"
-      ? "background:transparent;border:2px solid var(--c-purple);width:10px;height:10px;"
+      ? "background:#0b0d12;border:2px solid #ef4444;width:10px;height:10px;"
       : `background:var(--c-${k});width:10px;height:10px;`;
     el.innerHTML = `<span class="dot" style="${dotStyle}"></span>${v.label}`;
     legend.appendChild(el);
