@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<title>ヨコサワ レンジ暗記（トーナメント用・修正版）</title>
+<title>ヨコサワ レンジ暗記（トーナメント用・v8）</title>
 <style>
   :root {
     --bg: #0f1115;
@@ -18,7 +18,6 @@
     --ok: #22c55e;
     --ng: #ef4444;
 
-    /* ヨコサワ表（トーナメント用）カラー */
     --c-navy: #0e2449;
     --c-red: #8f1d2c;
     --c-gold: #b8841b;
@@ -27,7 +26,8 @@
     --c-white: #e5e7eb;
     --c-pink: #e598b9;
     --c-gray: #6b7280;
-    --c-purple: #b84ad6;
+    --c-btn-bg: #0b0d12;
+    --c-btn-border: #ef4444;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -83,7 +83,7 @@
   .choices.speed { grid-template-columns: 1fr; gap: 12px; }
   .choice-btn {
     min-height: 56px; border-radius: 14px; border: 1px solid var(--border);
-    background: var(--panel-2); color: var(--text); font-size: 15px; font-weight: 700;
+    background: var(--panel-2); color: var(--text); font-size: 14px; font-weight: 700;
     display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px;
     cursor: pointer; touch-action: manipulation;
   }
@@ -92,7 +92,7 @@
   .choice-btn.ok { background: var(--ok); border-color: var(--ok); color: #052e16; }
   .choice-btn.ng { background: var(--ng); border-color: var(--ng); color: #fff; }
 
-  .dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.4); flex-shrink: 0; }
+  .dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0; }
   .feedback {
     display: none; margin-top: 14px; padding: 14px; border-radius: 14px;
     background: var(--panel-2); border: 1px solid var(--border); text-align: left;
@@ -133,8 +133,11 @@
   .cat-white { background: var(--c-white); color: #111; }
   .cat-pink { background: var(--c-pink); color: #111; }
   .cat-gray { background: var(--c-gray); color: #f3f4f6; }
-  .purple-ring { box-shadow: inset 0 0 0 2.5px var(--c-purple); }
-  .btn-red-black { background: #0b0d12 !important; color: #f8fafc !important; box-shadow: inset 0 0 0 2.5px #ef4444 !important; }
+  .cat-btn {
+    background: var(--c-btn-bg) !important;
+    color: #f8fafc !important;
+    box-shadow: inset 0 0 0 2.5px var(--c-btn-border) !important;
+  }
   .wrong-mark::after {
     content: "!"; position: absolute; top: 1px; right: 1px; font-size: 8px;
     color: #fff; background: var(--ng); border-radius: 50%; width: 11px; height: 11px; line-height: 11px;
@@ -170,7 +173,7 @@
 </head>
 <body>
 <header>
-  <div class="title">ヨコサワ レンジ暗記（修正版）</div>
+  <div class="title">ヨコサワ レンジ暗記（v8）</div>
   <div class="stats-top">
     <span>正答率 <strong id="accText">0%</strong></span>
     <span>連続 <strong id="streakText">0</strong></span>
@@ -186,8 +189,8 @@
     </div>
     <div class="quiz-box">
       <div class="sub-badge" id="modeBadge">ボーダー集中モード</div>
-      <div class="hand-big" id="quizHand">K8s</div>
-      <div class="quiz-hint" id="quizHint">区分（色）をタップ</div>
+      <div class="hand-big" id="quizHand">A6o</div>
+      <div class="quiz-hint" id="quizHint">区分をタップ</div>
       <div class="choices" id="choicesArea"></div>
       <div class="feedback" id="feedbackBox">
         <div class="fb-title" id="feedbackTitle"></div>
@@ -214,7 +217,7 @@
   <section id="tab-matrix" class="card hidden">
     <div class="row" style="margin-bottom:10px;">
       <div>
-        <strong>13×13 レンジ表（トーナメント用・修正版）</strong>
+        <strong>13×13 レンジ表（トーナメント用・v8）</strong>
         <div class="muted">横スクロール可・タップで詳細（赤枠の黒色＝BTN）</div>
       </div>
       <button class="btn-sm" id="toggleBlindBtn">目隠し: OFF</button>
@@ -249,19 +252,22 @@
 
 <script>
 const RANKS = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
-const CATS = {
-  navy:   { label: "UTG強（８人）", css: "cat-navy",  play: true,  desc: "UTG強（８人テーブル・AA, KK, QQ, AK）" },
-  red:    { label: "UTG中（８人）", css: "cat-red",   play: true,  desc: "UTG中（８人テーブル・JJ-99, AQs-ATs, KQs, AQo）" },
-  gold:   { label: "UTG弱（８人）", css: "cat-gold",  play: true,  desc: "UTG弱（８人テーブル・88-77, KJs, QJs, JTs, AJo, KQo）" },
-  green:  { label: "EP（6,7人）",    css: "cat-green", play: true,  desc: "EP（6,7人テーブル・A9s-A2s, 66-55, KTs-K9s等）" },
-  blue:   { label: "LJ,HJ（4,5人）", css: "cat-blue",  play: true,  desc: "LJ,HJ（4,5人テーブル・44-22, Q9s, J9s, T8s, 98s等）" },
-  white:  { label: "CO（3人）",      css: "cat-white", play: true,  desc: "CO（3人テーブル・K8s-K2s, A9o-A6o等）" },
-  purple: { label: "BTN（2人）",     css: "btn-red-black", play: true, desc: "BTN（2人・赤枠の黒色）" },
-  pink:   { label: "BBのみBTNにコール", css: "cat-pink", play: true, desc: "BBのみBTNのレイズにコール" },
-  gray:   { label: "フォールド",   css: "cat-gray",  play: false, desc: "基本フォールド" }
-};
-const PURPLE_SET = new Set(["54s", "64s", "75s", "86s", "96s", "98o", "A6o", "J6s", "Q2s", "Q3s", "Q4s", "Q5s", "T7s"]);
+const BTN_SET = new Set(["A6o", "98o", "T7s", "J6s", "96s", "86s", "Q5s", "75s", "Q4s", "64s", "54s", "Q3s", "Q2s"]);
 const MATRIX_CATS = [["navy", "navy", "red", "red", "red", "green", "green", "green", "green", "green", "green", "green", "green"], ["navy", "navy", "red", "gold", "green", "green", "white", "white", "white", "white", "white", "white", "white"], ["red", "gold", "navy", "gold", "green", "blue", "white", "white", "white", "pink", "pink", "pink", "pink"], ["gold", "green", "blue", "red", "gold", "blue", "white", "white", "pink", "pink", "pink", "pink", "pink"], ["green", "blue", "white", "blue", "red", "green", "blue", "pink", "pink", "pink", "pink", "pink", "gray"], ["white", "white", "white", "white", "white", "red", "blue", "white", "pink", "pink", "gray", "gray", "gray"], ["white", "pink", "pink", "pink", "pink", "gray", "gold", "white", "pink", "pink", "gray", "gray", "gray"], ["white", "pink", "pink", "gray", "gray", "pink", "pink", "gold", "white", "pink", "pink", "gray", "gray"], ["white", "pink", "gray", "gray", "gray", "gray", "gray", "gray", "green", "white", "pink", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "green", "pink", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue", "pink", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue", "gray"], ["pink", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "gray", "blue"]];
+
+const CHOICES = [
+  { key: "navy",   label: "UTG強（８人）",      css: "cat-navy", dot: "background:var(--c-navy);", play: true,  desc: "UTG強（８人テーブル）" },
+  { key: "red",    label: "UTG中（８人）",      css: "cat-red",  dot: "background:var(--c-red);",  play: true,  desc: "UTG中（８人テーブル）" },
+  { key: "gold",   label: "UTG弱（８人）",      css: "cat-gold", dot: "background:var(--c-gold);", play: true,  desc: "UTG弱（８人テーブル）" },
+  { key: "green",  label: "EP（6,7人）",         css: "cat-green",dot: "background:var(--c-green);",play: true,  desc: "EP（6,7人テーブル）" },
+  { key: "blue",   label: "LJ,HJ（4,5人）",      css: "cat-blue", dot: "background:var(--c-blue);", play: true,  desc: "LJ,HJ（4,5人テーブル）" },
+  { key: "white",  label: "CO（3人）",           css: "cat-white",dot: "background:var(--c-white);",play: true,  desc: "CO（3人テーブル）" },
+  { key: "btn",    label: "BTN（2人）",          css: "cat-btn",  dot: "background:#0b0d12;border:2.5px solid #ef4444;", play: true, desc: "BTN（2人・赤枠の黒色）" },
+  { key: "pink",   label: "BBのみBTNにコール",   css: "cat-pink", dot: "background:var(--c-pink);", play: true,  desc: "BBのみBTNのレイズにコール" },
+  { key: "gray",   label: "フォールド",        css: "cat-gray", dot: "background:var(--c-gray);", play: false, desc: "基本フォールド" }
+];
+
+const CHOICE_MAP = Object.fromEntries(CHOICES.map(c => [c.key, c]));
 
 function toHand(r, c) {
   if (r === c) return RANKS[r] + RANKS[c];
@@ -272,14 +278,15 @@ const ALL_HANDS = [];
 for (let r = 0; r < 13; r++) {
   for (let c = 0; c < 13; c++) {
     const hand = toHand(r, c);
-    const cat = MATRIX_CATS[r][c];
-    const purple = PURPLE_SET.has(hand);
-    const isBorder = purple || ["gold","green","blue","white","pink"].includes(cat) || hand === "72o" || hand === "32o";
-    ALL_HANDS.push({ r, c, hand, cat, purple, isBorder });
+    const baseCat = MATRIX_CATS[r][c];
+    const isBtn = BTN_SET.has(hand);
+    const answerKey = isBtn ? "btn" : baseCat;
+    const isBorder = isBtn || ["gold","green","blue","white","pink"].includes(baseCat) || hand === "72o" || hand === "32o";
+    ALL_HANDS.push({ r, c, hand, baseCat, isBtn, answerKey, isBorder });
   }
 }
 
-const STORAGE_KEY = "yokosawa_trainer_mtt_v7";
+const STORAGE_KEY = "yokosawa_trainer_mtt_v8";
 let state = { total: 0, correct: 0, streak: 0, wrong: {}, mode: "border", blind: false };
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -291,11 +298,10 @@ function saveState() {
 
 let currentItem = null;
 let answered = false;
-let recentHistory = []; // 直近に出題したハンドの履歴（クールダウン用）
+let recentHistory = [];
 
 function getCooldownSize(poolLen) {
   if (poolLen <= 1) return 0;
-  // プールサイズの約60%（最大40問、最小1問）をクールダウン対象にする
   return Math.min(40, Math.max(1, Math.floor(poolLen * 0.6)));
 }
 
@@ -312,7 +318,6 @@ function pickQuestion() {
 
   let candidates = pool.filter(x => !blocked.has(x.hand));
   if (!candidates.length) {
-    // 全候補がクールダウンに入った場合は直前1問だけ除外してリセット
     recentHistory = currentItem ? [currentItem.hand] : [];
     candidates = pool.filter(x => !currentItem || x.hand !== currentItem.hand);
     if (!candidates.length) candidates = pool;
@@ -352,22 +357,16 @@ function renderQuiz() {
       const btn = document.createElement("button");
       btn.className = "choice-btn";
       btn.textContent = opt.label;
-      btn.onclick = () => submitAnswer(opt.val === (CATS[currentItem.cat].play ? "PLAY" : "FOLD"), btn);
+      btn.onclick = () => submitAnswer(opt.val === (CHOICE_MAP[currentItem.answerKey].play ? "PLAY" : "FOLD"), btn);
       area.appendChild(btn);
     });
   } else {
-    document.getElementById("quizHint").textContent = "区分（色）をタップ";
-    Object.entries(CATS).forEach(([key, meta]) => {
+    document.getElementById("quizHint").textContent = "区分をタップ";
+    CHOICES.forEach(opt => {
       const btn = document.createElement("button");
       btn.className = "choice-btn";
-      const dotStyle = key === "purple"
-        ? "background:#0b0d12;border:2.5px solid #ef4444;"
-        : `background:var(--c-${key});`;
-      btn.innerHTML = `<span class="dot" style="${dotStyle}"></span>${meta.label}`;
-      btn.onclick = () => {
-        const isCorrect = key === "purple" ? currentItem.purple : (key === currentItem.cat && !currentItem.purple);
-        submitAnswer(isCorrect, btn);
-      };
+      btn.innerHTML = `<span class="dot" style="${opt.dot}"></span>${opt.label}`;
+      btn.onclick = () => submitAnswer(opt.key === currentItem.answerKey, btn);
       area.appendChild(btn);
     });
   }
@@ -394,15 +393,14 @@ function submitAnswer(isOk, btn) {
   }
   saveState();
 
-  const meta = CATS[currentItem.cat];
-  const answerLabel = currentItem.purple ? "BTN（2人）" : meta.label;
-  const answerDesc = currentItem.purple
-    ? `${CATS.purple.desc}（元区分: ${meta.label}）`
-    : meta.desc;
+  const ans = CHOICE_MAP[currentItem.answerKey];
+  const base = CHOICE_MAP[currentItem.baseCat];
   document.getElementById("feedbackTitle").textContent = isOk
-    ? `正解！ ${currentItem.hand} → ${answerLabel}`
-    : `不正解… 正解: ${answerLabel}`;
-  document.getElementById("feedbackDetail").textContent = answerDesc;
+    ? `正解！ ${currentItem.hand} → ${ans.label}`
+    : `不正解… 正解: ${ans.label}`;
+  document.getElementById("feedbackDetail").textContent = currentItem.isBtn
+    ? `${ans.desc}（元区分: ${base.label}）`
+    : ans.desc;
   document.getElementById("feedbackBox").classList.add("show");
   updateStatsUI();
   renderMatrix();
@@ -437,12 +435,9 @@ function renderMatrix() {
       const item = ALL_HANDS[r * 13 + c];
       const td = document.createElement("td");
       td.textContent = item.hand;
+      const ans = CHOICE_MAP[item.answerKey];
       if (!state.blind) {
-        if (item.purple) {
-          td.classList.add("btn-red-black");
-        } else {
-          td.classList.add(CATS[item.cat].css);
-        }
+        td.classList.add(ans.css);
       } else {
         td.style.background = "#232834";
         td.style.color = "#9aa3b2";
@@ -452,14 +447,11 @@ function renderMatrix() {
       td.onclick = () => {
         if (state.blind && td.dataset.revealed === "0") {
           td.dataset.revealed = "1";
-          if (item.purple) {
-            td.classList.add("btn-red-black");
-          } else {
-            td.classList.add(CATS[item.cat].css);
-          }
+          td.classList.add(ans.css);
           td.style.color = "";
         } else {
-          alert(`${item.hand}\n区分: ${CATS[item.cat].label}${item.purple ? "（紫枠：BTNレイズ）" : ""}\n${CATS[item.cat].desc}`);
+          const base = CHOICE_MAP[item.baseCat];
+          alert(`${item.hand}\n区分: ${ans.label}${item.isBtn ? `（元区分: ${base.label}）` : ""}\n${ans.desc}`);
         }
       };
       tr.appendChild(td);
@@ -469,13 +461,10 @@ function renderMatrix() {
 
   const legend = document.getElementById("legendBox");
   legend.innerHTML = "";
-  Object.entries(CATS).forEach(([k, v]) => {
+  CHOICES.forEach(v => {
     const el = document.createElement("div");
     el.className = "legend-item";
-    const dotStyle = k === "purple"
-      ? "background:#0b0d12;border:2px solid #ef4444;width:10px;height:10px;"
-      : `background:var(--c-${k});width:10px;height:10px;`;
-    el.innerHTML = `<span class="dot" style="${dotStyle}"></span>${v.label}`;
+    el.innerHTML = `<span class="dot" style="${v.dot};width:10px;height:10px;"></span>${v.label}`;
     legend.appendChild(el);
   });
 }
@@ -486,7 +475,7 @@ function renderReview() {
   if (!entries.length) { box.textContent = "まだありません。"; return; }
   box.innerHTML = entries.map(([hand, cnt]) => {
     const item = ALL_HANDS.find(x => x.hand === hand);
-    const meta = item ? CATS[item.cat] : { label: "-" };
+    const meta = item ? CHOICE_MAP[item.answerKey] : { label: "-" };
     return `<div class="review-item">
       <div><strong>${hand}</strong> <span class="muted">(${meta.label} / ミス${cnt})</span></div>
       <button class="btn-sm" onclick="removeWrong('${hand}')">除外</button>
